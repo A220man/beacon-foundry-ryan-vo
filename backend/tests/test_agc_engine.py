@@ -46,3 +46,27 @@ def test_proof_detects_ocr_confusion():
     corrupted = "\tCA\t123O\n" # 123O ending in letter O instead of 0
     res = proof_transcription(corrupted)
     assert any(d.issue_type == "SYNTAX_ANOMALY" for d in res.discrepancies)
+
+def test_validate_agc_source():
+    from app.services.agc_engine import validate_agc_source
+    
+    # Test with valid source code
+    valid_src = """
+# Apollo 11 Luminary 099 WAITLIST.agc
+TC START
+CCS DAS
+"""
+    assert validate_agc_source(valid_src) == True
+    
+    # Test with empty source
+    assert validate_agc_source("") == False
+    
+    # Test with only comments
+    assert validate_agc_source("# just a comment\n# another comment") == False
+    
+    # Test with whitespace only
+    assert validate_agc_source("   \n\t  ") == False
+    
+    # Test with valid single instruction
+    single_instr = "TC START"
+    assert validate_agc_source(single_instr) == True
