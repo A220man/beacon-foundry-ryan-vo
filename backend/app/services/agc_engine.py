@@ -111,6 +111,28 @@ def parse_agc_source(source_text: str) -> List[AGCInstruction]:
         
     return instructions
 
+
+def validate_agc_source(source_text: str) -> bool:
+    """Validate that an AGC source text contains parseable instructions.
+    
+    Returns True if the source contains at least one valid AGC instruction,
+    False if empty or containing only comments/whitespace.
+    """
+    if not source_text or not source_text.strip():
+        return False
+    # Strip comments and check if anything remains
+    lines = source_text.splitlines()
+    code_lines = [l for l in lines if l.strip() and not l.strip().startswith('#')]
+    if not code_lines:
+        return False
+    # Try to parse and see if we get instructions
+    try:
+        from ..models.schemas import AGCInstruction
+        parsed = parse_agc_source(source_text)
+        return len(parsed) > 0
+    except Exception:
+        return False
+
 def proof_transcription(transcription_text: str, baseline_reference: str = "Luminary099-Scan") -> ProofResult:
     parsed = parse_agc_source(transcription_text)
     discrepancies: List[ProofDiscrepancy] = []
