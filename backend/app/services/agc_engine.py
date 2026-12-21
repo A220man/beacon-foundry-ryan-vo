@@ -133,6 +133,17 @@ def validate_agc_source(source_text: str) -> bool:
     except Exception:
         return False
 
+def is_valid_agc_opcode(opcode: str) -> bool:
+    """Check if a given opcode string is a valid AGC opcode.
+    
+    Args:
+        opcode: The opcode string to validate (case-insensitive)
+    
+    Returns:
+        True if the opcode is in the VALID_OPCODES set, False otherwise
+    """
+    return opcode.upper() in VALID_OPCODES
+
 def proof_transcription(transcription_text: str, baseline_reference: str = "Luminary099-Scan") -> ProofResult:
     parsed = parse_agc_source(transcription_text)
     discrepancies: List[ProofDiscrepancy] = []
