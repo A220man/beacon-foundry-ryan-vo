@@ -70,3 +70,25 @@ CCS DAS
     # Test with valid single instruction
     single_instr = "TC START"
     assert validate_agc_source(single_instr) == True
+
+
+def test_is_valid_agc_opcode():
+    """Test is_valid_agc_opcode function for valid and invalid opcodes."""
+    from app.services.agc_engine import is_valid_agc_opcode
+    
+    # Test valid opcodes
+    valid_opcodes = ["TC", "CCS", "CA", "INDEX", "SETLOC", "NOOP", "RETURN"]
+    for opcode in valid_opcodes:
+        assert is_valid_agc_opcode(opcode) == True, f"{opcode} should be valid"
+        assert is_valid_agc_opcode(opcode.lower()) == True, f"{opcode.lower()} should be valid"
+        assert is_valid_agc_opcode(opcode.upper()) == True, f"{opcode.upper()} should be valid"
+    
+    # Test invalid opcodes
+    invalid_opcodes = ["BADOP", "INVALID", "XYZ", "123", ""]
+    for opcode in invalid_opcodes:
+        assert is_valid_agc_opcode(opcode) == False, f"{opcode} should be invalid"
+    
+    # Test edge cases
+    assert is_valid_agc_opcode("TC") == True  # exact case match
+    assert is_valid_agc_opcode("tc") == True  # lowercase
+    assert is_valid_agc_opcode("TCF") == True  # mixed case opcode in list
