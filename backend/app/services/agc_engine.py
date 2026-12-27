@@ -569,3 +569,39 @@ def compare_programs(program_id: str, program_name: str, lm_source: str, cm_sour
     )
     
     return result.model_dump()
+
+
+def format_comparison_summary(comparison_result: Dict[str, Any]) -> str:
+    """Generate a human-readable summary string from a comparison result.
+    
+    Args:
+        comparison_result: Result dict from compare_programs()
+    
+    Returns:
+        Formatted summary string with diff counts and semantic divergences
+    """
+    summary = comparison_result.get("summary", {})
+    semantic = comparison_result.get("semantic_divergences", [])
+    
+    lines = []
+    lines.append(f"Program Comparison: {comparison_result.get('program_name', 'Unknown')}")
+    lines.append(f"  Luminary vs Comanche")
+    lines.append("")
+    lines.append(f"Diff counts:")
+    lines.append(f"    Added:     {summary.get('added', 0)}")
+    lines.append(f"    Removed:   {summary.get('removed', 0)}")
+    lines.append(f"    Modified:  {summary.get('modified', 0)}")
+    lines.append(f"    Unchanged: {summary.get('unchanged', 0)}")
+    lines.append("")
+    if semantic:
+        lines.append(f"Semantic divergences ({len(semantic)}):")
+        for div in semantic[:3]:  # Show first 3
+            cm_val = div.get("cm_value", "N/A")
+            note = div.get("note", "")
+            lines.append(f"    - {div.get('description', 'unknown')}: CM={cm_val}")
+        if len(semantic) > 3:
+            lines.append(f"    ... and {len(semantic) - 3} more")
+    else:
+        lines.append("No semantic divergences detected.")
+    
+    return "\n".join(lines)
