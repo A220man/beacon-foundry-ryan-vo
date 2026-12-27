@@ -151,3 +151,46 @@ def test_semantic_divergence_structure():
 
 if __name__ == "__main__":
     pytest.main([__file__, "-v"])
+
+def test_format_comparison_summary():
+    """Test that format_comparison_summary generates readable output"""
+    from app.services.agc_engine import format_comparison_summary
+    
+    lm = parse_agc_source(SAMPLE_WAITLIST_CODE)
+    cm = parse_agc_source(SAMPLE_WAITLIST_COMANCHE)
+    
+    result = compare_programs(
+        program_id='test-002',
+        program_name='Test Summary',
+        lm_source=SAMPLE_WAITLIST_CODE,
+        cm_source=SAMPLE_WAITLIST_COMANCHE
+    )
+    
+    summary = format_comparison_summary(result)
+    assert isinstance(summary, str)
+    assert "Program Comparison" in summary
+    assert "Luminary vs Comanche" in summary
+    assert "Diff counts" in summary
+    assert "Added:" in summary
+    assert "Removed:" in summary
+    assert "Modified:" in summary
+    assert "Unchanged:" in summary
+
+
+def test_format_comparison_summary_with_divergences():
+    """Test format_comparison_summary with semantic divergences"""
+    from app.services.agc_engine import format_comparison_summary
+    
+    lm = parse_agc_source(SAMPLE_POWERED_FLIGHT_CODE)
+    cm = parse_agc_source(SAMPLE_POWERED_FLIGHT_COMANCHE)
+    
+    result = compare_programs(
+        program_id='test-003',
+        program_name='With Divergences',
+        lm_source=SAMPLE_POWERED_FLIGHT_CODE,
+        cm_source=SAMPLE_POWERED_FLIGHT_COMANCHE
+    )
+    
+    summary = format_comparison_summary(result)
+    assert isinstance(summary, str)
+    assert "Semantic divergences" in summary or "semantic divergences" in summary.lower()
